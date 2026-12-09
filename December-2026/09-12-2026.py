@@ -1,0 +1,64 @@
+# Minimum Weight Cycle
+# Solved
+# Difficulty: HardAccuracy: 57.0%Submissions: 19K+Points: 8
+# Given an undirected and weighted graph represented by an adjacency list adj[][][], where adj[u] contains pairs [v, w] representing an edge between vertices u and v with weight w.
+
+# Find the minimum weight cycle in the graph and return its total weight.
+
+# Note: The graph is guaranteed to contain at least one cycle.
+
+# Examples:
+
+# Input: adj[][][] = [[[1, 2], [4, 3]], [[0, 2], [2, 2], [3, 1], [4, 1]], [[1, 2], [3, 4]], [[1, 1], [2, 4]], [[1, 1], [0, 3]]]
+
+# Output: 6
+# Explanation: 
+
+# Minimum-weighted cycle is  0 -> 1 -> 4 -> 0 with a total weight of 6(2 + 1 + 3).
+# Input: adj[][][] = [[[1, 3], [4, 1]], [[0, 3], [2, 2], [4, 2], [3, 1]], [[1, 2], [3, 3]], [[1, 1], [4, 2], [2, 3]], [[0, 1], [1, 2], [3, 2]]]
+
+# Output: 5
+# Explanation: 
+
+# Minimum-weighted cycle is  1 -> 3 -> 4 -> 1 with a total weight of 5(1 + 2 + 2).
+# Constraints:
+
+# 3 ≤ adj.size() ≤ 100
+# 0 ≤ adj[i][j][0] < adj.size()
+# 0 ≤ adj[i][j][1] ≤ 103
+# adj[i][j].size() = 2
+
+
+class Solution:
+    def findMinCycle(self, adj: list[list[list[int]]]) -> int:
+            from heapq import heappop, heappush
+            n = len(adj)
+            MAX_COST = 100 * 100
+
+            def dijkstra(src, dest):
+                excluded_vertices = [src, dest]
+                dists = [MAX_COST] * n
+                dists[src] = 0
+                h = [(0, src)]
+                while h:
+                    dist_u, u = heappop(h)
+                    if u == dest:
+                        return dist_u
+                    if dist_u > dists[u]:
+                        continue
+                    u_excluded = u in excluded_vertices
+                    for v, w in adj[u]:
+                        if u_excluded and v in excluded_vertices:
+                            continue
+                        dist_v = dist_u + w
+                        if dist_v < dists[v]:
+                            dists[v] = dist_v
+                            heappush(h, (dist_v, v))
+                return MAX_COST
+
+            min_cycle = MAX_COST
+            for u, out in enumerate(adj):
+                for v, w in out:
+                    if v > u:
+                        min_cycle = min(min_cycle, dijkstra(u, v) + w)
+            return min_cycle
